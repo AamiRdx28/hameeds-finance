@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheque Reminders - Hameed's Finance</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .reminder-form {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .reminder-form label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: 600;
+            color: #0F172A;
+        }
+
+        .reminder-form input,
+        .reminder-form textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            color: #0F172A;
+            background: #F8FAFC;
+        }
+
+        .reminder-form textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .reminder-form input:focus,
+        .reminder-form textarea:focus {
+            outline: 2px solid #0D9488;
+            border-color: #0D9488;
+        }
+
+        .reminder-card {
+            background: white;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 5px solid #F59E0B;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            color: #0F172A;
+        }
+
+        .reminder-card.completed {
+            border-left-color: #0D9488;
+        }
+
+        .reminder-card h3 {
+            color: #0F172A;
+            margin-top: 0;
+        }
+
+        .reminder-card p {
+            color: #334155;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .description-text {
+            background: #F1F5F9;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .page-message {
+            margin-top: 15px;
+            font-weight: 600;
+            color: #0D9488;
+        }
+
+        .delete-button {
+            background: #DC5555;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 7px;
+            margin: 8px 5px 0 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div>
+        <h1>Hameed's Finance</h1>
+        <p>Cheque Deposit Reminders</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h2>Cheque Deposit Reminders</h2>
+        <p>Never forget an upcoming cheque deposit.</p>
+    </section>
+
+    <section class="overall-section">
+
+        <h2>➕ Add New Reminder</h2>
+
+        <form id="chequeForm" class="reminder-form">
+
+            <label for="title">Reminder Title / Who is it for?</label>
+            <input
+                type="text"
+                id="title"
+                placeholder="Example: Shopkeeper - Ahmed"
+                required
+            >
+
+            <label for="description">Description / Why?</label>
+            <textarea
+                id="description"
+                placeholder="Explain why the money needs to be deposited. Example: Money required to cover the cheque given to Ahmed for shop supplies."
+            ></textarea>
+
+            <label for="date">Planned Deposit Date</label>
+            <input type="date" id="date" required>
+
+            <label for="amount">Amount (Optional)</label>
+            <input
+                type="number"
+                id="amount"
+                placeholder="Enter amount"
+                min="0"
+                step="0.01"
+            >
+
+            <br><br>
+
+            <button type="submit" class="overall-button">
+                Save Reminder
+            </button>
+
+        </form>
+
+        <p id="message" class="page-message"></p>
+
+    </section>
+
+    <section class="overall-section">
+
+        <h2>📋 Saved Reminders</h2>
+
+        <div id="reminderList">
+            Loading reminders...
+        </div>
+
+    </section>
+
+    <button class="overall-button"
+        onclick="window.location.href='index.html'">
+        ← Back to Dashboard
+    </button>
+
+</main>
+
+<footer>
+    <p>Hameed's Finance © 2026</p>
+</footer>
+
+<script>
+
+const STORAGE_KEY = "dadFinanceChequeReminders";
+
+const form = document.getElementById("chequeForm");
+const reminderList = document.getElementById("reminderList");
+const message = document.getElementById("message");
+
+function getReminders() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveReminders(reminders) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reminders));
+}
+
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function formatMoney(amount) {
+    return "Rs. " + Number(amount).toLocaleString("en-LK", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// ADD REMINDER
+
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const title = document.getElementById("title").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const date = document.getElementById("date").value;
+    const amountInput = document.getElementById("amount").value;
+
+    const amount = amountInput === "" ? null : Number(amountInput);
+
+    if (!title || !date) {
+        message.textContent = "Please enter a title and deposit date.";
+        return;
+    }
+
+    if (amount !== null && (!Number.isFinite(amount) || amount <= 0)) {
+        message.textContent = "Please enter a valid amount.";
+        return;
+    }
+
+    const selectedDate = new Date(date + "T00:00:00");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (isNaN(selectedDate.getTime()) || selectedDate < today) {
+        message.textContent = "Please select today or a future date.";
+        return;
+    }
+
+    const reminders = getReminders();
+
+    reminders.push({
+        id: Date.now(),
+        title: title,
+        description: description,
+        date: date,
+        amount: amount,
+        completed: false
+    });
+
+    saveReminders(reminders);
+
+    form.reset();
+
+    message.textContent = "✅ Reminder saved successfully.";
+
+    displayReminders();
+
+});
+
+// DISPLAY REMINDERS
+
+function displayReminders() {
+
+    const reminders = getReminders();
+
+    if (reminders.length === 0) {
+        reminderList.innerHTML =
+            '<p class="card">No cheque reminders added yet.</p>';
+        return;
+    }
+
+    reminders.sort((a, b) => a.date.localeCompare(b.date));
+
+    reminderList.innerHTML = reminders.map(reminder => {
+
+        const completed = reminder.completed === true;
+
+        return `
+            <div class="reminder-card ${completed ? "completed" : ""}">
+
+                <h3>${escapeHTML(reminder.title)}</h3>
+
+                <p>
+                    <strong>Deposit Date:</strong>
+                    ${escapeHTML(reminder.date)}
+                </p>
+
+                ${reminder.description ? `
+                    <div class="description-text">
+                        <strong>Description / Purpose:</strong>
+                        <p>${escapeHTML(reminder.description).replace(/\n/g, "<br>")}</p>
+                    </div>
+                ` : ""}
+
+                ${reminder.amount !== null && reminder.amount !== undefined
+                    ? `<p><strong>Amount:</strong> ${formatMoney(reminder.amount)}</p>`
+                    : ""}
+
+                <p>
+                    <strong>Status:</strong>
+                    ${completed ? "✅ Completed" : "⏳ Pending"}
+                </p>
+
+                ${!completed ? `
+                    <button class="overall-button"
+                        onclick="completeReminder(${Number(reminder.id)})">
+                        Mark as Completed
+                    </button>
+                ` : ""}
+
+                <button class="delete-button"
+                    onclick="deleteReminder(${Number(reminder.id)})">
+                    Delete
+                </button>
+
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+// COMPLETE REMINDER
+
+function completeReminder(id) {
+
+    const reminders = getReminders();
+
+    const reminder = reminders.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if (!reminder) return;
+
+    if (!confirm("Mark this reminder as completed?")) return;
+
+    reminder.completed = true;
+
+    saveReminders(reminders);
+
+    displayReminders();
+}
+
+// DELETE REMINDER
+
+function deleteReminder(id) {
+
+    if (!confirm("Are you sure you want to delete this reminder?")) {
+        return;
+    }
+
+    const reminders = getReminders().filter(
+        item => Number(item.id) !== Number(id)
+    );
+
+    saveReminders(reminders);
+
+    displayReminders();
+}
+
+displayReminders();
+
+</script>
+
+</body>
+</html>

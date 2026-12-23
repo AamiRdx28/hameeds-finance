@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Loan Management - Hameed's Finance</title> <link rel="stylesheet" href="style.css">
+
+<style> .panel {     background:white;     padding:22px;     border-radius:12px;     margin-bottom:22px;     box-shadow:0 3px 12px rgba(0,0,0,0.05); } .field { margin-bottom:15px; } .field label {     display:block;     font-weight:bold;     margin-bottom:7px; } input,select {     width:100%;     padding:12px;     border:1px solid #cbd5e1;     border-radius:7px;     font-size:15px;     box-sizing:border-box; } button {     cursor:pointer;     border:none;     border-radius:7px;     padding:12px 18px;     font-weight:bold; } button:disabled {     opacity:0.5;     cursor:not-allowed; } .primary-btn {     background:#172554;     color:white;     width:100%; } .loan-card {     background:white;     padding:20px;     border-radius:12px;     margin-bottom:15px;     border-left:5px solid #172554;     box-shadow:0 3px 12px rgba(0,0,0,0.05); } .loan-balance {     font-size:22px;     font-weight:bold;     color:#dc2626;     margin:10px 0; } .loan-actions {     display:flex;     gap:10px;     margin-top:15px;     flex-wrap:wrap; } .loan-actions button { flex:1; } .history {     margin-top:15px;     border-top:1px solid #e2e8f0;     padding-top:12px; } .history-item {     padding:10px 0;     border-bottom:1px solid #eee;     font-size:14px; } .borrowed { color:#dc2626; } .repaid { color:#15803d; } .total-box {     background:#dbeafe;     padding:22px;     border-radius:12px;     margin-bottom:25px; } .total-box h2 { font-size:15px; } .total-box p {     font-size:26px;     font-weight:bold; } .back-link { color:white; text-decoration:none; } .notice {     padding:13px;     background:#fef3c7;     color:#92400e;     border-radius:8px;     margin-bottom:18px; } .reminder-box {     background:#fff7ed;     border-left:5px solid #ea580c;     padding:18px;     border-radius:10px;     margin-bottom:22px; } .reminder-item {     background:white;     padding:12px;     margin-top:10px;     border-radius:7px;     border:1px solid #fed7aa; } .installment {     padding:13px;     background:#f8fafc;     border:1px solid #e2e8f0;     border-radius:8px;     margin-top:10px; } .paid { color:#15803d; } .pending { color:#b45309; } .overdue { color:#dc2626; } .small-text {     font-size:13px;     color:#64748b; } .hidden { display:none; } </style>
+
+</head>
+
+<body>
+
+<header class="header">
+<div>
+<h1>Hameed's Finance</h1>
+<p><a href="index.html" class="back-link">← Dashboard</a></p>
+</div>
+</header>
+
+<main class="container">
+
+<div id="closedNotice" class="notice" style="display:none;"> Today's accounts are closed. New loan transactions are disabled. </div>
+
+<section id="reminderSection" class="reminder-box hidden"> <h2>Repayment Reminders</h2> <div id="reminderList"></div> </section>
+
+<section class="total-box"> <h2>Total Outstanding Loans</h2> <p id="totalOutstanding">Rs. 0.00</p> </section>
+
+<section class="panel"> <h2>Create New Loan</h2><br>
+
+<form id="loanForm">
+
+<div class="field"> <label>Loan Title *</label> <input type="text" id="loanTitle" placeholder="e.g. Shop Purchases" required> </div>
+
+<div class="field">
+<label>Total Borrowed Amount (Rs.) *</label>
+<input type="number" id="initialAmount"
+min="0.01" step="0.01" required>
+</div>
+
+<div class="field">
+<label>How was the amount received or used? *</label>
+<select id="initialMethod" required>
+<option value="credit">Credit purchase / Amount owed to supplier</option>
+<option value="cash">Money received in cash</option>
+<option value="bank">Money received in bank</option>
+</select>
+</div>
+
+<div class="field">
+<label>Repayment Type *</label>
+<select id="repaymentPlan" required>
+<option value="single">Single Repayment</option>
+<option value="monthly">Monthly Instalments</option>
+</select>
+</div>
+
+<div id="singleFields">
+<div class="field">
+<label>Repayment Due Date *</label>
+<input type="date" id="singleDueDate">
+</div>
+</div>
+
+<div id="monthlyFields" class="hidden">
+
+<div class="field"> <label>Monthly Instalment Amount (Rs.) *</label> <input type="number" id="monthlyAmount" min="0.01" step="0.01"> </div>
+
+<div class="field"> <label>First Repayment Date *</label> <input type="date" id="firstDueDate"> </div>
+
+<div class="field">
+<label>Number of Months *</label>
+<input type="number" id="numberOfMonths"
+min="1" max="600" step="1">
+</div>
+
+<p class="small-text">
+The final instalment will be adjusted automatically if the total amount
+does not divide evenly into the monthly payments.
+</p>
+</div>
+
+<button class="primary-btn" type="submit">Create Loan</button>
+
+</form>
+</section>
+
+<section class="panel">
+<h2>Record Loan Transaction</h2><br>
+
+<form id="transactionForm">
+
+<div class="field">
+<label>Select Loan *</label>
+<select id="selectedLoan" required>
+<option value="">Select a loan</option>
+</select>
+</div>
+
+<div class="field"> <label>Transaction Type *</label> <select id="transactionType" required> <option value="borrow">Add Loan Amount</option> <option value="repayment">Loan Repayment</option> </select> </div>
+
+<div class="field"> <label>Amount (Rs.) *</label> <input type="number" id="loanAmount" min="0.01" step="0.01" required> </div>
+
+<div class="field" id="borrowTypeField"> <label>How was this amount received or used?</label> <select id="borrowType"> <option value="credit">Credit purchase / Amount owed to supplier</option> <option value="cash">Money received in cash</option> <option value="bank">Money received in bank</option> </select> </div>
+
+<div class="field" id="repaymentMethodField" style="display:none;">
+<label>Repayment Method *</label>
+<select id="repaymentMethod">
+<option value="Cash">Cash</option>
+<option value="Bank">Bank</option>
+</select>
+</div>
+
+<div class="field hidden" id="installmentField">
+<label>Select Instalment *</label>
+<select id="selectedInstallment"></select>
+</div>
+
+<div class="field">
+<label>Description (Optional)</label>
+<input type="text" id="loanDescription"
+placeholder="e.g. Goods purchased or payment made">
+</div>
+
+<button class="primary-btn" type="submit">Save Transaction</button>
+
+</form>
+</section>
+
+<section>
+<h2>My Loans</h2><br>
+<div id="loanList"></div>
+</section>
+
+</main>
+
+<script> const LOAN_KEY = "dadFinanceLoans"; const CLOSING_KEY = "dadFinanceClosedDays";  let loans = JSON.parse(localStorage.getItem(LOAN_KEY)) || []; let closedDays = JSON.parse(localStorage.getItem(CLOSING_KEY)) || {};  function dateToday() {     const d = new Date();     return [         d.getFullYear(),         String(d.getMonth()+1).padStart(2,"0"),         String(d.getDate()).padStart(2,"0")     ].join("-"); }  function addDays(date, days) {     const d = new Date(date + "T12:00:00");     d.setDate(d.getDate() + days);     return formatDate(d); }  function formatDate(date) {     return [         date.getFullYear(),         String(date.getMonth()+1).padStart(2,"0"),         String(date.getDate()).padStart(2,"0")     ].join("-"); }  function addMonths(dateString, months) {     const parts = dateString.split("-").map(Number);     const year = parts[0];     const month = parts[1] - 1;     const day = parts[2];      const targetMonth = month + months;     const targetYear = year + Math.floor(targetMonth / 12);     const normalizedMonth = ((targetMonth % 12) + 12) % 12;      const lastDay = new Date(targetYear, normalizedMonth + 1, 0).getDate();      return [         targetYear,         String(normalizedMonth + 1).padStart(2,"0"),         String(Math.min(day,lastDay)).padStart(2,"0")     ].join("-"); }  function isTodayClosed() {     return Boolean(closedDays[dateToday()]); }  function money(amount) {     return "Rs. " + Number(amount).toLocaleString("en-LK", {         minimumFractionDigits:2,         maximumFractionDigits:2     }); }  function saveLoans() {     localStorage.setItem(LOAN_KEY,JSON.stringify(loans));     displayLoans();     displayReminders(); }  function calculateBalance(loan) {     return (loan.transactions || []).reduce((balance,t) => {         if (t.type === "borrow") {             return balance + Number(t.amount);         }         return balance - Number(t.amount);     },0); }  function getInstallmentPaid(loan, installment) {     return (loan.transactions || []).reduce((total,t) => {         if (t.type === "repayment" &&             String(t.installmentId) === String(installment.id)) {             return total + Number(t.amount);         }         return total;     },0); }  function getInstallmentRemaining(loan, installment) {     return Math.max(0, Number(installment.amount) -         getInstallmentPaid(loan,installment)); }  function getInstallmentStatus(loan, installment) {     const remaining = getInstallmentRemaining(loan,installment);      if (remaining <= 0.001) return "Paid";     if (installment.dueDate < dateToday()) return "Overdue";     return "Pending"; }  function updateClosedStatus() {     const closed = isTodayClosed();      document.getElementById("closedNotice").style.display =         closed ? "block" : "none";      document.querySelectorAll("#transactionForm input, #transactionForm select, #transactionForm button")         .forEach(element => element.disabled = closed); }  function updatePlanFields() {     const monthly = document.getElementById("repaymentPlan").value === "monthly";      document.getElementById("singleFields").classList.toggle("hidden",monthly);     document.getElementById("monthlyFields").classList.toggle("hidden",!monthly);      document.getElementById("singleDueDate").required = !monthly;     document.getElementById("monthlyAmount").required = monthly;     document.getElementById("firstDueDate").required = monthly;     document.getElementById("numberOfMonths").required = monthly; }  document.getElementById("repaymentPlan").addEventListener("change",updatePlanFields);  document.getElementById("transactionType").addEventListener("change",function() {     updateTransactionFields(); });  document.getElementById("selectedLoan").addEventListener("change",updateTransactionFields);  function updateTransactionFields() {     const repayment = document.getElementById("transactionType").value === "repayment";      document.getElementById("borrowTypeField").style.display =         repayment ? "none" : "block";      document.getElementById("repaymentMethodField").style.display =         repayment ? "block" : "none";      const loanId = Number(document.getElementById("selectedLoan").value);     const loan = loans.find(l => l.id === loanId);     const installmentField = document.getElementById("installmentField");     const installmentSelect = document.getElementById("selectedInstallment");      installmentSelect.innerHTML = "";      if (repayment && loan && Array.isArray(loan.installments)) {         installmentField.classList.remove("hidden");          loan.installments.forEach((inst,index) => {             const remaining = getInstallmentRemaining(loan,inst);             if (remaining <= 0.001) return;              const option = document.createElement("option");             option.value = inst.id;             option.textContent =                 "Instalment " + (index+1) +                 " - Due " + inst.dueDate +                 " - Remaining " + money(remaining);              installmentSelect.appendChild(option);         });          if (!installmentSelect.options.length) {             installmentSelect.innerHTML =                 '<option value="">All instalments are paid</option>';         }     } else {         installmentField.classList.add("hidden");     } }  document.getElementById("loanForm").addEventListener("submit",function(e) {     e.preventDefault();      const title = document.getElementById("loanTitle").value.trim();     const amount = Number(document.getElementById("initialAmount").value);     const method = document.getElementById("initialMethod").value;     const plan = document.getElementById("repaymentPlan").value;      if (!title || !Number.isFinite(amount) || amount <= 0) {         alert("Enter a valid loan title and amount.");         return;     }      if (loans.some(loan => loan.title.toLowerCase() === title.toLowerCase())) {         alert("A loan with this title already exists.");         return;     }      if (plan === "single") {         const due = document.getElementById("singleDueDate").value;          if (!due || due < dateToday()) {             alert("Please select a repayment date today or in the future.");             return;         }     }      let installments = [];      if (plan === "monthly") {         const monthlyAmount = Number(document.getElementById("monthlyAmount").value);         const firstDate = document.getElementById("firstDueDate").value;         const months = Number(document.getElementById("numberOfMonths").value);          if (!Number.isFinite(monthlyAmount) || monthlyAmount <= 0 ||             !firstDate || firstDate < dateToday() ||             !Number.isInteger(months) || months < 1 || months > 600) {             alert("Please enter valid monthly repayment details.");             return;         }          const totalScheduled = monthlyAmount * (months - 1);          if (totalScheduled >= amount) {             alert("The monthly amount is too high for this loan and number of months. Reduce the monthly amount or increase the number of months.");             return;         }          let remaining = amount;          for (let i = 0; i < months; i++) {             const installmentAmount = i === months - 1                 ? remaining                 : monthlyAmount;              installments.push({                 id: Date.now() + i,                 amount: Number(installmentAmount.toFixed(2)),                 dueDate: addMonths(firstDate,i)             });              remaining -= installmentAmount;         }     }      const loan = {         id:Date.now(),         title:title,         transactions:[{             id:Date.now() + 1,             type:"borrow",             amount:amount,             method:method,             description:"Initial loan amount",             date:dateToday(),             time:new Date().toLocaleTimeString()         }],         repaymentPlan:plan,         singleDueDate:plan === "single"             ? document.getElementById("singleDueDate").value             : null,         installments:installments     };      loans.push(loan);      this.reset();     updatePlanFields();     saveLoans();      alert("Loan created successfully with repayment schedule!"); });  document.getElementById("transactionForm").addEventListener("submit",function(e) {     e.preventDefault();      if (isTodayClosed()) {         alert("Today's accounts are already closed. You cannot add loan transactions.");         updateClosedStatus();         return;     }      const loanId = Number(document.getElementById("selectedLoan").value);     const type = document.getElementById("transactionType").value;     const amount = Number(document.getElementById("loanAmount").value);      const loan = loans.find(l => l.id === loanId);      if (!loan || amount <= 0 || !Number.isFinite(amount)) {         alert("Please select a loan and enter a valid amount.");         return;     }      const balance = calculateBalance(loan);      if (type === "repayment" && amount > balance + 0.001) {         alert("Repayment cannot exceed the outstanding loan balance.");         return;     }      let method;     let installmentId = null;      if (type === "borrow") {         method = document.getElementById("borrowType").value;     } else {         method = document.getElementById("repaymentMethod").value;          if (Array.isArray(loan.installments)) {             installmentId = Number(document.getElementById("selectedInstallment").value);              const installment = loan.installments.find(i => i.id === installmentId);              if (!installment) {                 alert("Please select an unpaid instalment.");                 return;             }              const remaining = getInstallmentRemaining(loan,installment);              if (amount > remaining + 0.001) {                 alert("Payment cannot exceed the remaining amount of this instalment.");                 return;             }         }     }      loan.transactions.push({         id:Date.now(),         type:type,         amount:amount,         method:method,         installmentId:installmentId,         description:document.getElementById("loanDescription").value.trim(),         date:dateToday(),         time:new Date().toLocaleTimeString()     });      this.reset();      document.getElementById("transactionType").value = "borrow";     updateTransactionFields();      saveLoans();      alert("Loan transaction saved successfully!"); });  function displayReminders() {     const section = document.getElementById("reminderSection");     const list = document.getElementById("reminderList");      list.innerHTML = "";     let reminders = [];      loans.forEach(loan => {         if (Array.isArray(loan.installments)) {             loan.installments.forEach((inst,index) => {                 const remaining = getInstallmentRemaining(loan,inst);                 if (remaining <= 0.001) return;                  const days = Math.round(                     (new Date(inst.dueDate + "T12:00:00") -                      new Date(dateToday() + "T12:00:00")) / 86400000                 );                  if (days >= -3 && days <= 1) {                     let message;                      if (days === 1) message = "Due tomorrow";                     else if (days === 0) message = "Due today";                     else message = "Overdue by " + Math.abs(days) + " day(s)";                      reminders.push({                         title:loan.title,                         message:message,                         date:inst.dueDate,                         amount:remaining,                         index:index + 1                     });                 }             });         } else if (loan.singleDueDate) {             const remaining = calculateBalance(loan);              if (remaining <= 0.001) return;              const days = Math.round(                 (new Date(loan.singleDueDate + "T12:00:00") -                  new Date(dateToday() + "T12:00:00")) / 86400000             );              if (days >= -3 && days <= 1) {                 let message;                  if (days === 1) message = "Due tomorrow";                 else if (days === 0) message = "Due today";                 else message = "Overdue by " + Math.abs(days) + " day(s)";                  reminders.push({                     title:loan.title,                     message:message,                     date:loan.singleDueDate,                     amount:remaining                 });             }         }     });      if (!reminders.length) {         section.classList.add("hidden");         return;     }      section.classList.remove("hidden");      reminders.forEach(r => {         const item = document.createElement("div");         item.className = "reminder-item";          const title = document.createElement("strong");         title.textContent = r.title;          const detail = document.createElement("div");         detail.textContent = (r.index ? "Instalment " + r.index + " | " : "") +             r.message + " | " + r.date;          const amount = document.createElement("div");         amount.textContent = "Remaining: " + money(r.amount);          item.append(title,detail,amount);         list.appendChild(item);     }); }  function displayLoans() {     const list = document.getElementById("loanList");     const select = document.getElementById("selectedLoan");      list.innerHTML = "";     select.innerHTML = '<option value="">Select a loan</option>';      let totalOutstanding = 0;      loans.forEach(loan => {         if (!Array.isArray(loan.transactions)) loan.transactions = [];          const balance = calculateBalance(loan);         totalOutstanding += balance;          const option = document.createElement("option");         option.value = loan.id;         option.textContent = loan.title;         select.appendChild(option);          const card = document.createElement("div");         card.className = "loan-card";          const title = document.createElement("h3");         title.textContent = loan.title;          const label = document.createElement("small");         label.textContent = "Outstanding Balance";          const balanceText = document.createElement("p");         balanceText.className = "loan-balance";         balanceText.textContent = money(balance);          card.append(title,label,balanceText);          if (loan.repaymentPlan === "single" && loan.singleDueDate) {             const due = document.createElement("p");             due.textContent = "Repayment due: " + loan.singleDueDate;             card.appendChild(due);         }          if (Array.isArray(loan.installments)) {             const scheduleTitle = document.createElement("h4");             scheduleTitle.textContent = "Monthly Repayment Schedule";             card.appendChild(scheduleTitle);              loan.installments.forEach((inst,index) => {                 const paid = getInstallmentPaid(loan,inst);                 const remaining = getInstallmentRemaining(loan,inst);                 const status = getInstallmentStatus(loan,inst);                  const box = document.createElement("div");                 box.className = "installment";                  const heading = document.createElement("strong");                 heading.textContent = "Instalment " + (index+1);                  const details = document.createElement("div");                 details.textContent = "Due date: " + inst.dueDate;                  const amount = document.createElement("div");                 amount.textContent = "Amount: " + money(inst.amount);                  const paidText = document.createElement("div");                 paidText.textContent = "Paid: " + money(paid);                  const remainingText = document.createElement("div");                 remainingText.textContent = "Remaining: " + money(remaining);                  const statusText = document.createElement("strong");                 statusText.textContent = status;                 statusText.className =                     status === "Paid" ? "paid" :                     status === "Overdue" ? "overdue" : "pending";                  box.append(heading,details,amount,paidText,remainingText,statusText);                 card.appendChild(box);             });         }          const actions = document.createElement("div");         actions.className = "loan-actions";          const historyButton = document.createElement("button");         historyButton.textContent = "Show History";         historyButton.style.background = "#dbeafe";          const deleteButton = document.createElement("button");         deleteButton.textContent = "Delete Loan";         deleteButton.style.background = "#fee2e2";         deleteButton.style.color = "#b91c1c";          historyButton.onclick = () => {             const history = card.querySelector(".history");             history.style.display =                 history.style.display === "none" ? "block" : "none";         };          deleteButton.onclick = () => {             if (loan.transactions.length > 0) {                 alert("This loan has transaction history. It cannot be deleted.");                 return;             }              if (confirm("Delete this empty loan?")) {                 loans = loans.filter(l => l.id !== loan.id);                 saveLoans();             }         };          actions.append(historyButton,deleteButton);         card.appendChild(actions);          const history = document.createElement("div");         history.className = "history";         history.style.display = "none";          if (loan.transactions.length === 0) {             history.textContent = "No transactions yet.";         }          [...loan.transactions].reverse().forEach(t => {             const item = document.createElement("div");             item.className = "history-item";              const detail = document.createElement("span");             detail.className = t.type === "borrow" ? "borrowed" : "repaid";             detail.textContent =                 (t.type === "borrow" ? "Added: " : "Repaid: ") + money(t.amount);              const info = document.createElement("div");             info.textContent = t.date + " | " + t.method +                 (t.description ? " | " + t.description : "");              if (t.installmentId) {                 info.textContent += " | Instalment payment";             }              item.append(detail,info);             history.appendChild(item);         });          card.appendChild(history);         list.appendChild(card);     });      document.getElementById("totalOutstanding").textContent =         money(totalOutstanding);      if (loans.length === 0) {         list.textContent = "No loans created yet.";     }      updateTransactionFields(); }  updatePlanFields(); displayLoans(); displayReminders(); updateClosedStatus(); </script>
+
+</body> </html>

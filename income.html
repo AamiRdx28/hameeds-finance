@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Income - Hameed's Finance</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .page-header {
+            background: #172554;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        .page-header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .form-section, .records-section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .submit-btn {
+            background: #15803d;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .submit-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            padding: 16px;
+            border-radius: 9px;
+            margin: 20px 0;
+            border-left: 5px solid #15803d;
+        }
+
+        .closed-message {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 9px;
+            margin: 20px 0;
+            border-left: 5px solid #dc2626;
+            font-weight: bold;
+        }
+
+        .income-record {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #15803d;
+        }
+
+        .income-record strong {
+            color: #15803d;
+            font-size: 18px;
+        }
+
+        .income-record small {
+            display: block;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .empty-message {
+            color: #64748b;
+            padding: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="page-header">
+    <h1>➕ Add Income</h1>
+    <p><a href="index.html">← Back to Dashboard</a></p>
+</header>
+
+<main class="container">
+
+    <section class="form-section">
+
+        <h2>Record New Income</h2>
+        <p id="todayDate"></p>
+
+        <div id="closedMessage" class="closed-message">
+            🔒 This day is already closed. You cannot add income.
+        </div>
+
+        <div id="successMessage" class="success-message"></div>
+
+        <form id="incomeForm">
+
+            <div class="form-group">
+                <label>Amount (Rs.) *</label>
+                <input type="number" id="incomeAmount"
+                       min="0.01" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label>Service Name (Optional)</label>
+                <input type="text" id="serviceName"
+                       placeholder="e.g. Document Translation">
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method *</label>
+                <select id="incomeMethod" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Bank">Bank</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Service / Signature Expense (Optional)</label>
+                <input type="number" id="serviceCost"
+                       min="0" step="0.01" value="0">
+            </div>
+
+            <div class="form-group">
+                <label>How was the service expense paid?</label>
+                <select id="serviceCostMethod">
+                    <option value="Cash">Cash</option>
+                    <option value="Bank">Bank</option>
+                </select>
+            </div>
+
+            <button class="submit-btn" id="saveIncomeBtn" type="submit">
+                Save Income
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="records-section">
+        <h2>Recent Income Records</h2>
+        <br>
+        <div id="recentIncomeList"></div>
+    </section>
+
+</main>
+
+<script>
+    const STORAGE_KEY = "dadFinanceTransactions";
+    const CLOSING_KEY = "dadFinanceClosedDays";
+
+    let transactions =
+        JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    function localDate() {
+        const d = new Date();
+
+        return d.getFullYear() + "-" +
+            String(d.getMonth() + 1).padStart(2, "0") + "-" +
+            String(d.getDate()).padStart(2, "0");
+    }
+
+    const today = localDate();
+
+    document.getElementById("todayDate").textContent =
+        new Date().toLocaleDateString("en-LK", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+    function money(amount) {
+        return "Rs. " + Number(amount || 0).toLocaleString("en-LK", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    // Always read the latest closing status.
+    function isTodayClosed() {
+        try {
+            const closedDays =
+                JSON.parse(localStorage.getItem(CLOSING_KEY)) || {};
+
+            return Boolean(closedDays[today]);
+        } catch (error) {
+            alert("Unable to check closing status. Income saving is blocked.");
+            return true;
+        }
+    }
+
+    function updatePageLock() {
+        const closed = isTodayClosed();
+
+        document.getElementById("incomeAmount").disabled = closed;
+        document.getElementById("serviceName").disabled = closed;
+        document.getElementById("incomeMethod").disabled = closed;
+        document.getElementById("serviceCost").disabled = closed;
+        document.getElementById("serviceCostMethod").disabled = closed;
+        document.getElementById("saveIncomeBtn").disabled = closed;
+
+        document.getElementById("closedMessage").style.display =
+            closed ? "block" : "none";
+    }
+
+    function showRecentIncome() {
+        // Refresh records in case another page changed them.
+        transactions =
+            JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        const list = document.getElementById("recentIncomeList");
+        list.innerHTML = "";
+
+        const records = transactions
+            .filter(t => t.type === "income" && t.date === today)
+            .slice(-10)
+            .reverse();
+
+        if (records.length === 0) {
+            list.textContent = "No income recorded today.";
+            list.className = "empty-message";
+            return;
+        }
+
+        list.className = "";
+
+        records.forEach(record => {
+            const item = document.createElement("div");
+            item.className = "income-record";
+
+            const amount = document.createElement("strong");
+            amount.textContent = money(record.amount);
+
+            const service = document.createElement("div");
+            service.textContent = record.service || "General Income";
+
+            const details = document.createElement("small");
+            details.textContent =
+                record.method + " | " + (record.time || "");
+
+            const cost = document.createElement("small");
+            cost.textContent =
+                "Service expense: " + money(record.serviceCost || 0);
+
+            item.appendChild(amount);
+            item.appendChild(service);
+            item.appendChild(details);
+            item.appendChild(cost);
+
+            list.appendChild(item);
+        });
+    }
+
+    document.getElementById("incomeForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        // Critical protection: check the latest status before saving.
+        if (isTodayClosed()) {
+            updatePageLock();
+            alert("Today is already closed. You cannot add income.");
+            return;
+        }
+
+        const amount =
+            Number(document.getElementById("incomeAmount").value);
+
+        const serviceCost =
+            Number(document.getElementById("serviceCost").value);
+
+        if (!Number.isFinite(amount) || amount <= 0 ||
+            !Number.isFinite(serviceCost) ||
+            serviceCost < 0 || serviceCost > amount) {
+
+            alert("Please check the income and service expense amounts.");
+            return;
+        }
+
+        // Read the latest transaction list before adding a record.
+        transactions =
+            JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        const transaction = {
+            id: Date.now(),
+            type: "income",
+            amount: amount,
+            service: document.getElementById("serviceName").value.trim(),
+            method: document.getElementById("incomeMethod").value,
+            serviceCost: serviceCost,
+            serviceCostMethod:
+                document.getElementById("serviceCostMethod").value,
+            date: today,
+            time: new Date().toLocaleTimeString()
+        };
+
+        transactions.push(transaction);
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(transactions)
+        );
+
+        const message = document.getElementById("successMessage");
+
+        message.textContent =
+            "✅ Income Recorded Successfully! " +
+            money(amount) + " received by " + transaction.method + ".";
+
+        message.style.display = "block";
+
+        this.reset();
+
+        document.getElementById("serviceCost").value = 0;
+
+        showRecentIncome();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
+
+    // Refresh the lock whenever the user returns to this page.
+    window.addEventListener("focus", updatePageLock);
+
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) {
+            updatePageLock();
+        }
+    });
+
+    updatePageLock();
+    showRecentIncome();
+</script>
+
+</body>
+</html>

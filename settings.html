@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - DadFinance</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.panel{background:white;padding:22px;border-radius:12px;margin-bottom:20px}
+input{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #cbd5e1;border-radius:7px;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#172554;color:white;font-size:16px;font-weight:bold}
+label{font-weight:bold}
+</style>
+</head>
+<body>
+<header class="header">
+<div>
+<h1>Settings</h1>
+<p><a href="index.html" style="color:white">← Dashboard</a></p>
+</div>
+</header>
+
+<main class="container">
+
+<section class="panel">
+<h2>Shop Details</h2>
+<label>Shop Name</label>
+<input id="shopName" placeholder="Enter shop name">
+
+<label>Monthly Rent Target (Rs.)</label>
+<input id="rentTarget" type="number" min="0" placeholder="15000">
+
+<button onclick="saveSettings()">Save Settings</button>
+<p id="status"></p>
+</section>
+
+<section class="panel">
+<h2>Expense Categories</h2>
+<p>Enter categories separated by commas.</p>
+<input id="categories" placeholder="Shop, Household, Food, Transport, Other">
+<button onclick="saveCategories()">Save Categories</button>
+</section>
+
+<section class="panel">
+<h2>App Information</h2>
+<p>Application: DadFinance</p>
+<p>Currency: Sri Lankan Rupees (LKR)</p>
+<p>Version: 1.0</p>
+</section>
+
+</main>
+
+<script>
+function loadSettings(){
+    const settings=JSON.parse(localStorage.getItem("dadFinanceSettings")||"{}");
+    document.getElementById("shopName").value=settings.shopName||"";
+    document.getElementById("rentTarget").value=settings.rentTarget??15000;
+
+    const categories=JSON.parse(localStorage.getItem("dadFinanceCategories")||"null");
+    document.getElementById("categories").value=
+        categories?categories.join(", "):
+        "Shop, Household, Food & Groceries, Transport, Electricity & Water, Other";
+}
+
+function saveSettings(){
+    const settings={
+        shopName:document.getElementById("shopName").value.trim(),
+        rentTarget:Number(document.getElementById("rentTarget").value)
+    };
+
+    if(settings.rentTarget<0 || !Number.isFinite(settings.rentTarget)){
+        alert("Enter a valid rent target.");
+        return;
+    }
+
+    localStorage.setItem("dadFinanceSettings",JSON.stringify(settings));
+    document.getElementById("status").textContent="Settings saved successfully.";
+}
+
+function saveCategories(){
+    const categories=document.getElementById("categories").value
+        .split(",").map(x=>x.trim()).filter(Boolean);
+
+    if(!categories.length){
+        alert("Enter at least one category.");
+        return;
+    }
+
+    localStorage.setItem("dadFinanceCategories",JSON.stringify([...new Set(categories)]));
+    alert("Expense categories saved.");
+}
+
+loadSettings();
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - DadFinance</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.panel {
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.05);
+}
+.panel h2 { margin-bottom:15px; }
+select, input {
+    width:100%;
+    padding:12px;
+    margin:8px 0 15px;
+    border:1px solid #cbd5e1;
+    border-radius:7px;
+    font-size:16px;
+}
+button {
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:8px;
+    background:#172554;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    margin-top:8px;
+    cursor:pointer;
+}
+.row {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid #e2e8f0;
+}
+.row strong { text-align:right; }
+.profit { color:#15803d; }
+.loss { color:#dc2626; }
+.back { color:white; text-decoration:none; }
+@media print {
+    button, .back, .no-print { display:none !important; }
+    body { background:white; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div>
+        <h1>Financial Reports</h1>
+        <p><a href="index.html" class="back">← Dashboard</a></p>
+    </div>
+</header>
+
+<main class="container">
+
+<section class="panel no-print">
+    <h2>Select Report</h2>
+
+    <label>Report Type</label>
+    <select id="reportType">
+        <option value="daily">Daily Report</option>
+        <option value="weekly">Weekly Report</option>
+        <option value="monthly">Monthly Report</option>
+    </select>
+
+    <label>Select Date</label>
+    <input type="date" id="reportDate">
+
+    <button onclick="generateReport()">Generate Report</button>
+    <button onclick="window.print()">Print / Save as PDF</button>
+</section>
+
+<section class="panel" id="report">
+    <h2>Financial Summary</h2>
+    <p id="period"></p>
+
+    <div class="row"><span>Total Income</span><strong id="income"></strong></div>
+    <div class="row"><span>Service Expenses</span><strong id="serviceExpenses"></strong></div>
+    <div class="row"><span>Other Expenses</span><strong id="otherExpenses"></strong></div>
+    <div class="row"><span>Total Expenses</span><strong id="totalExpenses"></strong></div>
+    <div class="row"><span>Net Income</span><strong id="netIncome"></strong></div>
+    <div class="row"><span>Outstanding Loans</span><strong id="loans"></strong></div>
+</section>
+
+</main>
+
+<script>
+const transactions =
+    JSON.parse(localStorage.getItem("dadFinanceTransactions")) || [];
+
+const loans =
+    JSON.parse(localStorage.getItem("dadFinanceLoans")) || [];
+
+function localDate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function money(value) {
+    return "Rs. " + Number(value || 0).toLocaleString("en-LK", {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+document.getElementById("reportDate").value = localDate();
+
+function getOutstandingLoans() {
+    let balance = 0;
+
+    loans.forEach(loan => {
+        (loan.transactions || []).forEach(t => {
+            if (t.type === "borrow") {
+                balance += Number(t.amount);
+            } else if (t.type === "repayment") {
+                balance -= Number(t.amount);
+            }
+        });
+    });
+
+    return balance;
+}
+
+function generateReport() {
+    const type = document.getElementById("reportType").value;
+    const selectedDate = document.getElementById("reportDate").value;
+
+    if (!selectedDate) {
+        alert("Please select a date.");
+        return;
+    }
+
+    let start, end, title;
+
+    if (type === "daily") {
+        start = selectedDate;
+        end = selectedDate;
+        title = "Daily Report: " + selectedDate;
+
+    } else if (type === "weekly") {
+        const date = new Date(selectedDate + "T12:00:00");
+        const day = date.getDay();
+
+        date.setDate(date.getDate() - (day === 0 ? 6 : day - 1));
+
+        start = date.toLocaleDateString("en-CA");
+
+        date.setDate(date.getDate() + 6);
+
+        end = date.toLocaleDateString("en-CA");
+
+        title = "Weekly Report: " + start + " to " + end;
+
+    } else {
+        start = selectedDate.substring(0,7) + "-01";
+
+        const date = new Date(
+            Number(selectedDate.substring(0,4)),
+            Number(selectedDate.substring(5,7)),
+            0
+        );
+
+        end = date.toLocaleDateString("en-CA");
+
+        title = "Monthly Report: " + selectedDate.substring(0,7);
+    }
+
+    let income = 0;
+    let serviceExpenses = 0;
+    let otherExpenses = 0;
+
+    transactions.forEach(t => {
+        if (t.date < start || t.date > end) return;
+
+        if (t.type === "income") {
+            income += Number(t.amount);
+            serviceExpenses += Number(t.serviceCost || 0);
+
+        } else if (t.type === "expense") {
+            otherExpenses += Number(t.amount);
+        }
+    });
+
+    const totalExpenses = serviceExpenses + otherExpenses;
+    const netIncome = income - totalExpenses;
+
+    document.getElementById("period").textContent = title;
+
+    document.getElementById("income").textContent = money(income);
+    document.getElementById("serviceExpenses").textContent = money(serviceExpenses);
+    document.getElementById("otherExpenses").textContent = money(otherExpenses);
+    document.getElementById("totalExpenses").textContent = money(totalExpenses);
+
+    const netElement = document.getElementById("netIncome");
+    netElement.textContent = money(netIncome);
+
+    netElement.className = netIncome >= 0 ? "profit" : "loss";
+
+    document.getElementById("loans").textContent = money(getOutstandingLoans());
+}
+
+generateReport();
+</script>
+
+</body>
+</html>

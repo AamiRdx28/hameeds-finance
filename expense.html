@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Expense - Hameed's Finance</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .page-header {
+            background: #172554;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        .page-header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .form-section, .records-section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .submit-btn {
+            background: #172554;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .success-message {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .transaction {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 9px;
+            border-left: 5px solid #dc2626;
+        }
+
+        .transaction small {
+            display: block;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .closed-notice {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="page-header">
+    <h1>➖ Add Expense</h1>
+    <p><a href="index.html">← Back to Dashboard</a></p>
+</header>
+
+<main class="container">
+
+    <h2 id="todayDate"></h2>
+
+    <div id="closedNotice" class="closed-notice">
+        Today has already been closed. You cannot add new expenses.
+    </div>
+
+    <section class="form-section">
+        <h2>Record a New Expense</h2>
+
+        <div id="successMessage" class="success-message">
+            Expense saved successfully!
+        </div>
+
+        <form id="expenseForm">
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <input
+                    type="text"
+                    id="description"
+                    placeholder="e.g. Lunch, Bus fare, Shop supplies"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" required>
+                    <option value="Shop">Shop</option>
+                    <option value="Food & Groceries">Food & Groceries</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Household">Household</option>
+                    <option value="Electricity & Water">Electricity & Water</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount (Rs.) *</label>
+                <input
+                    type="number"
+                    id="amount"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Enter amount"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="method">Payment Method *</label>
+                <select id="method" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Bank">Bank</option>
+                </select>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Save Expense
+            </button>
+
+        </form>
+    </section>
+
+    <section class="records-section">
+        <h2>Recent Expense Records</h2>
+        <div id="transactionList"></div>
+    </section>
+
+</main>
+
+<script>
+    const STORAGE_KEY = "dadFinanceTransactions";
+    const CLOSING_KEY = "dadFinanceClosedDays";
+
+    let transactions =
+        JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    const closedDays =
+        JSON.parse(localStorage.getItem(CLOSING_KEY)) || {};
+
+    function localDate() {
+        const d = new Date();
+
+        return d.getFullYear() + "-" +
+            String(d.getMonth() + 1).padStart(2, "0") + "-" +
+            String(d.getDate()).padStart(2, "0");
+    }
+
+    const today = localDate();
+
+    function isTodayClosed() {
+        return Boolean(closedDays[today]);
+    }
+
+    function money(amount) {
+        return "Rs. " + Number(amount || 0).toLocaleString("en-LK", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    document.getElementById("todayDate").textContent =
+        new Date().toLocaleDateString("en-LK", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+    const form = document.getElementById("expenseForm");
+
+    if (isTodayClosed()) {
+        document.getElementById("closedNotice").style.display = "block";
+        form.style.display = "none";
+    }
+
+    form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        if (isTodayClosed()) {
+            alert("Today is already closed. You cannot add expenses.");
+            return;
+        }
+
+        const description =
+            document.getElementById("description").value.trim();
+
+        const category =
+            document.getElementById("category").value;
+
+        const amount =
+            Number(document.getElementById("amount").value);
+
+        const method =
+            document.getElementById("method").value;
+
+        if (!description || !Number.isFinite(amount) || amount <= 0) {
+            alert("Please enter a valid description and amount.");
+            return;
+        }
+
+        const expense = {
+            id: Date.now(),
+            type: "expense",
+            description: description,
+            category: category,
+            amount: amount,
+            method: method,
+            date: today,
+            time: new Date().toLocaleTimeString()
+        };
+
+        transactions.push(expense);
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(transactions)
+        );
+
+        form.reset();
+
+        const message = document.getElementById("successMessage");
+        message.style.display = "block";
+
+        displayRecentExpenses();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+        setTimeout(function() {
+            message.style.display = "none";
+        }, 4000);
+    });
+
+    function displayRecentExpenses() {
+        const list = document.getElementById("transactionList");
+        list.innerHTML = "";
+
+        const recentExpenses = transactions
+            .filter(t => t.type === "expense")
+            .slice()
+            .reverse()
+            .slice(0, 10);
+
+        if (recentExpenses.length === 0) {
+            list.textContent = "No expenses recorded yet.";
+            return;
+        }
+
+        recentExpenses.forEach(t => {
+            const item = document.createElement("div");
+            item.className = "transaction";
+
+            const title = document.createElement("strong");
+            title.textContent = t.description || "Expense";
+
+            const info = document.createElement("small");
+            info.textContent =
+                (t.category || "Other") + " | " +
+                (t.method || "Cash") + " | " +
+                money(t.amount) + " | " +
+                (t.date || "") + " " +
+                (t.time || "");
+
+            item.appendChild(title);
+            item.appendChild(info);
+            list.appendChild(item);
+        });
+    }
+
+    displayRecentExpenses();
+</script>
+
+</body>
+</html>

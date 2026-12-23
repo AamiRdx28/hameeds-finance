@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Closing - DadFinance</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+.panel h2 { margin-bottom: 18px; }
+.field { margin-bottom: 15px; }
+.field label { display:block; font-weight:bold; margin-bottom:7px; }
+.field input {
+    width:100%;
+    padding:12px;
+    border:1px solid #cbd5e1;
+    border-radius:7px;
+    font-size:16px;
+}
+.action-btn {
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#172554;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.close-btn { background:#15803d; margin-top:12px; }
+.balance-row {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid #e2e8f0;
+}
+.balance-row strong { text-align:right; }
+.total { font-size:19px; font-weight:bold; }
+.notice {
+    background:#fef3c7;
+    padding:13px;
+    border-radius:8px;
+    margin-bottom:18px;
+    color:#92400e;
+}
+.status { margin-top:15px; color:#15803d; font-weight:bold; }
+.back-link { color:white; text-decoration:none; }
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div>
+        <h1>Daily Closing</h1>
+        <p><a class="back-link" href="index.html">← Dashboard</a></p>
+    </div>
+    <div id="date"></div>
+</header>
+
+<main class="container">
+
+<div class="notice">
+Enter the actual cash and bank balances available at the beginning of each day.
+Yesterday's closing balance will not automatically become today's opening balance.
+</div>
+
+<section class="panel">
+<h2>1. Opening Balance</h2>
+
+<div class="field">
+<label>Opening Cash (Rs.)</label>
+<input type="number" id="openingCash" min="0" step="0.01">
+</div>
+
+<div class="field">
+<label>Opening Bank (Rs.)</label>
+<input type="number" id="openingBank" min="0" step="0.01">
+</div>
+
+<button class="action-btn" onclick="saveOpening()">Save Opening Balance</button>
+<p id="openingStatus" class="status"></p>
+</section>
+
+<section class="panel">
+<h2>2. Today's Financial Summary</h2>
+
+<div class="balance-row"><span>Cash Income</span><strong id="cashIncome"></strong></div>
+<div class="balance-row"><span>Bank Income</span><strong id="bankIncome"></strong></div>
+<div class="balance-row"><span>Service Expenses - Cash</span><strong id="serviceCash"></strong></div>
+<div class="balance-row"><span>Service Expenses - Bank</span><strong id="serviceBank"></strong></div>
+<div class="balance-row"><span>Other Expenses - Cash</span><strong id="otherCash"></strong></div>
+<div class="balance-row"><span>Other Expenses - Bank</span><strong id="otherBank"></strong></div>
+<div class="balance-row"><span>Loan Received - Cash</span><strong id="loanCashReceived"></strong></div>
+<div class="balance-row"><span>Loan Received - Bank</span><strong id="loanBankReceived"></strong></div>
+<div class="balance-row"><span>Loan Repayment - Cash</span><strong id="loanCashRepaid"></strong></div>
+<div class="balance-row"><span>Loan Repayment - Bank</span><strong id="loanBankRepaid"></strong></div>
+</section>
+
+<section class="panel">
+<h2>3. Expected Closing Balance</h2>
+
+<div class="balance-row"><span>Opening Cash</span><strong id="startCash"></strong></div>
+<div class="balance-row"><span>Opening Bank</span><strong id="startBank"></strong></div>
+<div class="balance-row"><span>Expected Closing Cash</span><strong id="endCash"></strong></div>
+<div class="balance-row"><span>Expected Closing Bank</span><strong id="endBank"></strong></div>
+<div class="balance-row total"><span>Total Expected Balance</span><strong id="totalBalance"></strong></div>
+
+<button class="action-btn close-btn" onclick="closeDay()">Confirm Daily Closing</button>
+<p id="closingStatus" class="status"></p>
+</section>
+
+</main>
+
+<script>
+const TRANSACTION_KEY = "dadFinanceTransactions";
+const OPENING_KEY = "dadFinanceOpeningBalances";
+const CLOSING_KEY = "dadFinanceClosedDays";
+const LOAN_KEY = "dadFinanceLoans";
+
+function localDate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+const today = localDate();
+
+const transactions = JSON.parse(localStorage.getItem(TRANSACTION_KEY)) || [];
+const loans = JSON.parse(localStorage.getItem(LOAN_KEY)) || [];
+let openings = JSON.parse(localStorage.getItem(OPENING_KEY)) || {};
+let closedDays = JSON.parse(localStorage.getItem(CLOSING_KEY)) || {};
+
+if (Array.isArray(closedDays) || typeof closedDays !== "object") {
+    closedDays = {};
+}
+document.getElementById("date").textContent = today;
+
+function money(value) {
+    return "Rs. " + Number(value || 0).toLocaleString("en-LK", {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+function getDailyFigures() {
+    const daily = transactions.filter(t => t.date === today);
+
+    let f = {
+        cashIncome:0, bankIncome:0,
+        serviceCash:0, serviceBank:0,
+        otherCash:0, otherBank:0,
+        loanCashReceived:0, loanBankReceived:0,
+        loanCashRepaid:0, loanBankRepaid:0
+    };
+
+    daily.forEach(t => {
+        if (t.type === "income") {
+            if (t.method === "Cash") f.cashIncome += Number(t.amount);
+            else if (t.method === "Bank") f.bankIncome += Number(t.amount);
+
+            const cost = Number(t.serviceCost || 0);
+            if (t.serviceCostMethod === "Bank") f.serviceBank += cost;
+            else f.serviceCash += cost;
+
+        } else if (t.type === "expense") {
+            if (t.method === "Cash") f.otherCash += Number(t.amount);
+            else if (t.method === "Bank") f.otherBank += Number(t.amount);
+        }
+    });
+
+    loans.forEach(loan => {
+        (loan.transactions || []).forEach(t => {
+            if (t.date !== today) return;
+
+            if (t.type === "borrow") {
+                if (t.method === "cash") f.loanCashReceived += Number(t.amount);
+                else if (t.method === "bank") f.loanBankReceived += Number(t.amount);
+
+            } else if (t.type === "repayment") {
+                if (t.method === "Cash") f.loanCashRepaid += Number(t.amount);
+                else if (t.method === "Bank") f.loanBankRepaid += Number(t.amount);
+            }
+        });
+    });
+
+    return f;
+}
+
+function calculateClosing(f, opening) {
+    return {
+        cash: Number(opening.cash) + f.cashIncome + f.loanCashReceived
+            - f.serviceCash - f.otherCash - f.loanCashRepaid,
+
+        bank: Number(opening.bank) + f.bankIncome + f.loanBankReceived
+            - f.serviceBank - f.otherBank - f.loanBankRepaid
+    };
+}
+
+function displayReport() {
+    const f = getDailyFigures();
+
+    Object.keys(f).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) element.textContent = money(f[key]);
+    });
+
+    const opening = openings[today];
+
+    if (!opening) {
+        document.getElementById("startCash").textContent = "Not entered";
+        document.getElementById("startBank").textContent = "Not entered";
+        document.getElementById("endCash").textContent = "Not available";
+        document.getElementById("endBank").textContent = "Not available";
+        document.getElementById("totalBalance").textContent = "Not available";
+        return;
+    }
+
+    const closing = calculateClosing(f, opening);
+
+    document.getElementById("startCash").textContent = money(opening.cash);
+    document.getElementById("startBank").textContent = money(opening.bank);
+    document.getElementById("endCash").textContent = money(closing.cash);
+    document.getElementById("endBank").textContent = money(closing.bank);
+    document.getElementById("totalBalance").textContent = money(closing.cash + closing.bank);
+}
+
+function saveOpening() {
+    if (closedDays[today]) {
+        alert("This day is already closed.");
+        return;
+    }
+
+    const cash = document.getElementById("openingCash").value;
+    const bank = document.getElementById("openingBank").value;
+
+    if (cash === "" || bank === "" || Number(cash) < 0 || Number(bank) < 0) {
+        alert("Enter valid opening balances.");
+        return;
+    }
+
+    if (openings[today] && !confirm("Replace the existing opening balances?")) return;
+
+    openings[today] = {cash:Number(cash), bank:Number(bank)};
+    localStorage.setItem(OPENING_KEY, JSON.stringify(openings));
+
+    document.getElementById("openingStatus").textContent = "Opening balances saved successfully.";
+    displayReport();
+}
+
+function closeDay() {
+    if (closedDays[today]) {
+        alert("Today has already been closed.");
+        return;
+    }
+
+    if (!openings[today]) {
+        alert("Please save opening balances first.");
+        return;
+    }
+
+    const f = getDailyFigures();
+    const closing = calculateClosing(f, openings[today]);
+
+    if (closing.cash < 0 || closing.bank < 0) {
+        alert("Cash or bank balance is negative. Check your entries.");
+        return;
+    }
+
+    if (!confirm("Are you sure you want to close today's accounts?")) return;
+
+    closedDays[today] = {
+        cash:closing.cash,
+        bank:closing.bank,
+        closedAt:new Date().toISOString()
+    };
+
+    localStorage.setItem(CLOSING_KEY, JSON.stringify(closedDays));
+
+    document.getElementById("closingStatus").textContent =
+        "Today's accounts have been closed successfully.";
+
+    displayReport();
+}
+
+document.getElementById("openingCash").value = openings[today] ? openings[today].cash : "";
+document.getElementById("openingBank").value = openings[today] ? openings[today].bank : "";
+
+if (closedDays[today]) {
+    document.getElementById("openingStatus").textContent = "Today's accounts are already closed.";
+    document.getElementById("closingStatus").textContent = "Closed successfully.";
+}
+
+displayReport();
+</script>
+
+</body>
+</html>

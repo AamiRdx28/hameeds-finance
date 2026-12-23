@@ -1,0 +1,262 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F1F5F9;
+    color: #1E293B;
+}
+
+/* HEADER */
+
+.header {
+    background: linear-gradient(135deg, #0F172A, #1E3A5F);
+    color: white;
+    padding: 28px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);
+}
+
+.header h1 {
+    font-size: 28px;
+    letter-spacing: 0.5px;
+}
+
+.header p {
+    color: #CBD5E1;
+    margin-top: 6px;
+}
+
+.date {
+    font-size: 14px;
+    color: #E2E8F0;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-size: 26px;
+    margin-bottom: 8px;
+    color: #0F172A;
+}
+
+.welcome p {
+    color: #64748B;
+}
+
+/* SUMMARY CARDS */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.card,
+.balance-card {
+    background: #FFFFFF;
+    padding: 23px;
+    border-radius: 14px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 5px 15px rgba(15, 23, 42, 0.05);
+    transition: 0.2s;
+}
+
+.card:hover,
+.balance-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+}
+
+.card h3,
+.balance-card h3 {
+    color: #64748B;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.card p,
+.balance-card p {
+    font-size: 22px;
+    font-weight: bold;
+    color: #0F172A;
+}
+
+/* BALANCE SECTION */
+
+.balance-section,
+.overall-section,
+.weekly-section {
+    margin-top: 35px;
+}
+
+.balance-section h2,
+.overall-section h2,
+.weekly-section h2 {
+    margin-bottom: 18px;
+    color: #0F172A;
+}
+
+.balance-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.balance-card {
+    background: linear-gradient(135deg, #E0F2FE, #F0FDFA);
+    border-left: 5px solid #0D9488;
+}
+
+/* QUICK ACTIONS */
+
+.quick-action-section {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.quick-action-btn {
+    display: block;
+    padding: 27px 15px;
+    border: none;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
+    transition: all 0.25s ease;
+}
+
+.income-btn {
+    background: linear-gradient(135deg, #0D9488, #0F766E);
+    color: #FFFFFF;
+}
+
+.expense-btn {
+    background: linear-gradient(135deg, #E87979, #DC5555);
+    color: #FFFFFF;
+}
+
+.quick-action-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
+}
+
+/* OTHER BUTTONS */
+
+.overall-button,
+.closing-button {
+    padding: 15px 22px;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    transition: 0.2s;
+}
+
+.overall-button {
+    background: #1E3A5F;
+    color: white;
+}
+
+.closing-button {
+    background: #0D9488;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.88;
+}
+
+/* WEEKLY OVERVIEW */
+
+.weekly-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.weekly-grid div {
+    background: #FFFFFF;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.weekly-grid span {
+    color: #64748B;
+    font-size: 14px;
+}
+
+.weekly-grid h3 {
+    margin-top: 12px;
+    font-size: 20px;
+    color: #0F172A;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #0F172A;
+    color: #CBD5E1;
+    font-size: 13px;
+    margin-top: 40px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 750px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .weekly-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 500px) {
+    .quick-action-section {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-action-btn {
+        padding: 23px;
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 400px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

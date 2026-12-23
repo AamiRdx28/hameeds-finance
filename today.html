@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Today's Income & Expenses </title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.page-container {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 15px;
+}
+.page-header {
+    background: linear-gradient(135deg,#0F172A,#1E3A5F);
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+.page-header h1 { margin: 0 0 8px; }
+.page-header p { margin: 0; color: #dbeafe; }
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+}
+.summary-card {
+    background: white;
+    padding: 17px 12px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    text-align: center;
+    border: 1px solid #e2e8f0;
+}
+.summary-card h3 {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 10px;
+}
+.summary-card p {
+    font-size: 19px;
+    font-weight: bold;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.income-text { color: #0d9488; }
+.expense-text { color: #dc5555; }
+
+.section-card {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    border: 1px solid #e2e8f0;
+}
+.section-card h2 {
+    color: #1e3a5f;
+    margin-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e2e8f0;
+}
+.income-summary {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.income-box {
+    background: #f0fdfa;
+    padding: 16px;
+    border-radius: 10px;
+}
+.income-box h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0 0 8px;
+}
+.income-box p {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 0;
+}
+.record-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+.record-row:last-child { border-bottom: none; }
+.record-details { min-width: 0; }
+.record-details strong { display: block; overflow-wrap: anywhere; }
+.record-details small { color: #64748b; line-height: 1.6; }
+.record-amount {
+    font-weight: bold;
+    white-space: nowrap;
+}
+.empty-message {
+    text-align: center;
+    color: #64748b;
+    padding: 20px 0;
+}
+.status-box {
+    text-align: center;
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+.open-status { background: #ccfbf1; color: #0f766e; }
+.closed-status { background: #fee2e2; color: #b91c1c; }
+
+.back-button {
+    display: block;
+    text-align: center;
+    padding: 14px;
+    background: #1e3a5f;
+    color: white;
+    text-decoration: none;
+    border-radius: 9px;
+    font-weight: bold;
+}
+@media(max-width:650px) {
+    .summary-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:380px) {
+    .summary-card p { font-size: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page-container">
+
+    <header class="page-header">
+        
+        <h1>Today's Income & Expenses</h1>
+        <p id="todayDate"></p>
+    </header>
+
+    <div id="dayStatus" class="status-box"></div>
+
+    <!-- Horizontal summary cards -->
+    <div class="summary-grid">
+        <div class="summary-card">
+            <h3>Gross Income</h3>
+            <p id="grossIncome" class="income-text">Rs. 0.00</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Service Expenses</h3>
+            <p id="serviceExpenses" class="expense-text">Rs. 0.00</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Other Expenses</h3>
+            <p id="otherExpenses" class="expense-text">Rs. 0.00</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Total Expenses</h3>
+            <p id="totalExpenses" class="expense-text">Rs. 0.00</p>
+        </div>
+    </div>
+
+    <!-- Income section -->
+    <section class="section-card">
+        <h2>Today's Income</h2>
+
+        <div class="income-summary">
+            <div class="income-box">
+                <h3>Gross Income</h3>
+                <p id="incomeGross" class="income-text">Rs. 0.00</p>
+            </div>
+
+            <div class="income-box">
+                <h3>Net Income</h3>
+                <p id="incomeNet" class="income-text">Rs. 0.00</p>
+            </div>
+        </div>
+
+        <h3>Income Records</h3>
+        <div id="incomeRecords"></div>
+    </section>
+
+    <!-- Expense section -->
+<section class="section-card">
+    <h2>Today's Expenses</h2>
+
+    <div class="income-summary">
+        <div class="income-box">
+            <h3>Service Expenses</h3>
+            <p id="expenseServiceTotal" class="expense-text">Rs. 0.00</p>
+        </div>
+
+        <div class="income-box">
+            <h3>Other Expenses</h3>
+            <p id="expenseOtherTotal" class="expense-text">Rs. 0.00</p>
+        </div>
+
+        <div class="income-box">
+            <h3>Total Expenses</h3>
+            <p id="expenseGrandTotal" class="expense-text">Rs. 0.00</p>
+        </div>
+    </div>
+
+    <h3>All Expense Records</h3>
+    <div id="expenseRecords"></div>
+</section>
+
+    <a href="index.html" class="back-button">← Back to Dashboard</a>
+
+</main>
+
+<script>
+function localDate() {
+    const now = new Date();
+    return [
+        now.getFullYear(),
+        String(now.getMonth()+1).padStart(2,"0"),
+        String(now.getDate()).padStart(2,"0")
+    ].join("-");
+}
+
+function money(value) {
+    return "Rs. " + Number(value || 0).toLocaleString("en-LK", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function safeText(value) {
+    const div = document.createElement("div");
+    div.textContent = String(value ?? "");
+    return div.innerHTML;
+}
+
+function displayRecords(records, containerId, type) {
+    const container = document.getElementById(containerId);
+
+    if (!records.length) {
+        container.innerHTML =
+            '<p class="empty-message">No records found today.</p>';
+        return;
+    }
+
+    container.innerHTML = records.map(record => {
+        const isIncome = type === "income";
+        const title = isIncome
+            ? (record.service || "Income")
+            : (record.description || "Expense");
+
+        const method = isIncome
+            ? (record.method || "Cash")
+            : (record.method || "Cash");
+
+        const cost = Number(record.serviceCost || 0);
+
+        return `
+            <div class="record-row">
+                <div class="record-details">
+                    <strong>${safeText(title)}</strong>
+                    <small>
+                        ${safeText(record.time || "")}<br>
+                        Category: ${safeText(record.category || (isIncome ? "Service" : "Other"))}<br>
+                        Payment: ${safeText(method)}
+                        ${isIncome && cost > 0
+                            ? "<br>Service cost: " + money(cost)
+                            : ""}
+                    </small>
+                </div>
+                <div class="record-amount ${isIncome ? "income-text" : "expense-text"}">
+                    ${money(record.amount)}
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function loadToday() {
+    const today = localDate();
+
+    document.getElementById("todayDate").textContent =
+        new Date().toLocaleDateString("en-GB", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+    const transactions = JSON.parse(
+        localStorage.getItem("dadFinanceTransactions") || "[]"
+    );
+
+    const closedDays = JSON.parse(
+    localStorage.getItem("dadFinanceClosedDays") || "{}"
+);
+
+const isClosed = Array.isArray(closedDays)
+    ? closedDays.some(day =>
+        typeof day === "string" ? day === today : day.date === today
+      )
+    : Object.prototype.hasOwnProperty.call(closedDays, today);
+
+    const status = document.getElementById("dayStatus");
+
+    status.textContent = isClosed
+        ? "✓ DAY CLOSED — Records are available for viewing only."
+        : "● DAY OPEN — You can continue recording transactions.";
+
+    status.className = "status-box " +
+        (isClosed ? "closed-status" : "open-status");
+
+    const records = transactions.filter(record => record.date === today);
+
+    const income = records.filter(record => record.type === "income");
+    const expenses = records.filter(record => record.type === "expense");
+
+    const gross = income.reduce(
+        (sum, record) => sum + Number(record.amount || 0), 0
+    );
+
+    const serviceCosts = income.reduce(
+        (sum, record) => sum + Number(record.serviceCost || 0), 0
+    );
+
+    const otherCosts = expenses.reduce(
+        (sum, record) => sum + Number(record.amount || 0), 0
+    );
+
+    const totalCosts = serviceCosts + otherCosts;
+    const net = gross - totalCosts;
+    document.getElementById("expenseServiceTotal").textContent = money(serviceCosts);
+    document.getElementById("expenseOtherTotal").textContent = money(otherCosts);
+    document.getElementById("expenseGrandTotal").textContent = money(totalCosts);
+
+    document.getElementById("grossIncome").textContent = money(gross);
+    document.getElementById("serviceExpenses").textContent = money(serviceCosts);
+    document.getElementById("otherExpenses").textContent = money(otherCosts);
+    document.getElementById("totalExpenses").textContent = money(totalCosts);
+
+    document.getElementById("incomeGross").textContent = money(gross);
+    document.getElementById("incomeNet").textContent = money(net);
+
+    displayRecords(income, "incomeRecords", "income");
+    displayRecords(expenses, "expenseRecords", "expense");
+}
+
+loadToday();
+</script>
+
+</body>
+</html>

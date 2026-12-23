@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hameed's Finance</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <div>
+        <h1>Hameed's Finance</h1>
+        <p>Shop Finance Management</p>
+    </div>
+    <div class="date" id="currentDate"></div>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h2>Dashboard</h2>
+        <p>Manage your daily shop finances easily.</p>
+    </section>
+
+    <section class="summary-grid">
+
+        <div class="card">
+            <h3>Today's Income</h3>
+            <p id="todayIncome">Rs. 0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Today's Expenses</h3>
+            <p id="todayExpenses">Rs. 0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Today's Net Income</h3>
+            <p id="todayNet">Rs. 0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Outstanding Loans</h3>
+            <p id="totalLoans">Rs. 0.00</p>
+        </div>
+
+    </section>
+
+    <section class="balance-section">
+        <h2>Available Balance</h2>
+
+        <div class="balance-grid">
+
+            <div class="balance-card">
+                <h3>Cash Balance</h3>
+                <p id="cashBalance">Rs. 0.00</p>
+            </div>
+
+            <div class="balance-card">
+                <h3>Bank Balance</h3>
+                <p id="bankBalance">Rs. 0.00</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+
+    <section class="overall-section">
+        <h2>Quick Actions</h2>
+
+        <div class="quick-action-section">
+
+            <a href="income.html" class="quick-action-btn income-btn">
+                ➕ Add Income
+            </a>
+
+            <a href="expense.html" class="quick-action-btn expense-btn">
+                ➖ Add Expense
+            </a>
+
+        </div>
+    </section>
+
+    <!-- DAILY MANAGEMENT -->
+
+    <section class="overall-section">
+        <h2>Daily Management</h2>
+
+        <button class="overall-button" onclick="openTodayOverall()">
+            Today's Overall →
+        </button>
+
+        <button class="closing-button" onclick="closeToday()">
+            Daily Closing
+        </button>
+    </section>
+
+    <!-- LOAN MANAGEMENT -->
+
+    <section class="overall-section">
+        <h2>Loan Management</h2>
+
+        <button class="overall-button"
+            onclick="window.location.href='loans.html'">
+            Manage Loans →
+        </button>
+    </section>
+
+    <!-- REMINDERS -->
+
+    <section class="overall-section">
+        <h2>🔔 Reminders</h2>
+
+        <div id="dashboardReminders">
+            <p>Checking reminders...</p>
+        </div>
+
+        <button class="overall-button"
+            onclick="window.location.href='loans.html'">
+            Manage Loan Repayments →
+        </button>
+
+        <button class="overall-button"
+            onclick="window.location.href='cheques.html'">
+            Manage Cheque Deposit Reminders →
+        </button>
+    </section>
+
+    <!-- WEEKLY OVERVIEW -->
+
+    <section class="weekly-section">
+        <h2>Weekly Overview</h2>
+
+        <div class="weekly-grid">
+
+            <div>
+                <span>Weekly Income</span>
+                <h3 id="weeklyIncome">Rs. 0.00</h3>
+            </div>
+
+            <div>
+                <span>Weekly Expenses</span>
+                <h3 id="weeklyExpenses">Rs. 0.00</h3>
+            </div>
+
+            <div>
+                <span>Weekly Net Income</span>
+                <h3 id="weeklyNet">Rs. 0.00</h3>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FINANCIAL REPORTS -->
+
+    <section class="overall-section">
+        <h2>Financial Reports</h2>
+
+        <button class="overall-button"
+            onclick="window.location.href='reports.html'">
+            View Reports →
+        </button>
+    </section>
+
+    <!-- DATA PROTECTION -->
+
+    <section class="overall-section">
+        <h2>Data Protection</h2>
+
+        <button class="overall-button"
+            onclick="window.location.href='backup.html'">
+            Backup & Restore →
+        </button>
+    </section>
+
+    <!-- SETTINGS -->
+
+    <section class="overall-section">
+        <h2>Application Settings</h2>
+
+        <button class="overall-button"
+            onclick="window.location.href='settings.html'">
+            Settings →
+        </button>
+    </section>
+
+</main>
+
+<footer>
+    <p>Hameed's Finance ©️ 2026</p>
+</footer>
+
+<script src="app.js"></script>
+
+<script>
+
+// =====================================
+// DASHBOARD REMINDER SYSTEM
+// =====================================
+
+function dashboardDateOnly(dateString) {
+    if (!dateString) return null;
+
+    const parts = dateString.split("-").map(Number);
+
+    if (parts.length !== 3 || parts.some(Number.isNaN)) {
+        return null;
+    }
+
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function dashboardToday() {
+    const now = new Date();
+
+    return new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+    );
+}
+
+function dashboardDateDifference(dateString) {
+    const dueDate = dashboardDateOnly(dateString);
+
+    if (!dueDate) return null;
+
+    const today = dashboardToday();
+
+    return Math.round(
+        (dueDate - today) / (1000 * 60 * 60 * 24)
+    );
+}
+
+function dashboardMoney(amount) {
+    return "Rs. " + Number(amount || 0).toLocaleString(
+        "en-LK",
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    );
+}
+
+function loadDashboardReminders() {
+
+    const container = document.getElementById("dashboardReminders");
+
+    if (!container) return;
+
+    let reminders = [];
+
+    // =====================================
+    // LOAN REPAYMENT REMINDERS
+    // =====================================
+
+    const loans = JSON.parse(
+        localStorage.getItem("dadFinanceLoans") || "[]"
+    );
+
+    loans.forEach(loan => {
+
+        const transactions = Array.isArray(loan.transactions)
+            ? loan.transactions
+            : [];
+
+        const borrowed = transactions
+            .filter(t => t.type === "borrow")
+            .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+        const totalRepaid = transactions
+            .filter(t => t.type === "repayment")
+            .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+        const outstanding = Math.max(0, borrowed - totalRepaid);
+
+        if (outstanding <= 0) return;
+
+        // SINGLE PAYMENT LOAN
+
+        if (loan.repaymentPlan === "single" && loan.singleDueDate) {
+
+            const days = dashboardDateDifference(loan.singleDueDate);
+
+            if (days !== null && days >= -3 && days <= 1) {
+
+                let status;
+
+                if (days === 1) {
+                    status = "Due tomorrow";
+                } else if (days === 0) {
+                    status = "Payment due today";
+                } else {
+                    status = Math.abs(days) + " day(s) overdue";
+                }
+
+                reminders.push({
+                    type: "loan",
+                    date: loan.singleDueDate,
+                    html:
+                        "<strong>Loan repayment: " +
+                        escapeReminderText(loan.title) +
+                        "</strong><br>" +
+                        status +
+                        "<br>Outstanding: " +
+                        dashboardMoney(outstanding)
+                });
+            }
+        }
+
+        // MONTHLY INSTALMENTS
+
+        if (
+            loan.repaymentPlan === "monthly" &&
+            Array.isArray(loan.installments)
+        ) {
+
+            loan.installments.forEach(installment => {
+
+                const installmentPaid = transactions
+                    .filter(t =>
+                        t.type === "repayment" &&
+                        Number(t.installmentId) === Number(installment.id)
+                    )
+                    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+                const remaining = Math.max(
+                    0,
+                    Number(installment.amount || 0) - installmentPaid
+                );
+
+                if (remaining <= 0) return;
+
+                const days = dashboardDateDifference(installment.dueDate);
+
+                // Show on due date and for 3 overdue days.
+
+                if (days !== null && days >= -3 && days <= 0) {
+
+                    let status;
+
+                    if (days === 0) {
+                        status = "Monthly instalment due today";
+                    } else {
+                        status = Math.abs(days) + " day(s) overdue";
+                    }
+
+                    reminders.push({
+                        type: "loan",
+                        date: installment.dueDate,
+                        html:
+                            "<strong>Monthly loan instalment: " +
+                            escapeReminderText(loan.title) +
+                            "</strong><br>" +
+                            status +
+                            "<br>Remaining instalment: " +
+                            dashboardMoney(remaining)
+                    });
+                }
+            });
+        }
+
+    });
+
+    // =====================================
+    // CHEQUE DEPOSIT REMINDERS
+    // =====================================
+
+    const chequeReminders = JSON.parse(
+        localStorage.getItem("dadFinanceChequeReminders") || "[]"
+    );
+
+    if (Array.isArray(chequeReminders)) {
+
+        chequeReminders.forEach(reminder => {
+
+            if (!reminder.date || reminder.completed === true) {
+                return;
+            }
+
+            const days = dashboardDateDifference(reminder.date);
+
+            // Remind from 7 days before until the deposit date.
+
+            if (days !== null && days >= 0 && days <= 7) {
+
+                let status;
+
+                if (days === 0) {
+                    status = "Deposit money today";
+                } else {
+                    status = "Deposit in " + days + " day(s)";
+                }
+
+                reminders.push({
+                    type: "cheque",
+                    date: reminder.date,
+                    html:
+                        "<strong>Cheque deposit reminder</strong><br>" +
+                        escapeReminderText(reminder.title || "Deposit money for cheque") +
+                        "<br>" +
+                        status +
+                        (reminder.amount
+                            ? "<br>Amount: " + dashboardMoney(reminder.amount)
+                            : "")
+                });
+            }
+
+        });
+
+    }
+
+    // =====================================
+    // DISPLAY REMINDERS
+    // =====================================
+
+    if (reminders.length === 0) {
+
+        container.innerHTML =
+            '<div class="card">' +
+            '<p>✅ No pending reminders today.</p>' +
+            '</div>';
+
+        return;
+    }
+
+    reminders.sort((a, b) => a.date.localeCompare(b.date));
+
+    container.innerHTML = reminders.map(reminder => {
+
+        const background = reminder.type === "cheque"
+            ? "#FFF7ED"
+            : "#FEF2F2";
+
+        const border = reminder.type === "cheque"
+            ? "#F59E0B"
+            : "#EF4444";
+
+        return `
+            <div style="
+                background:${background};
+                border-left:5px solid ${border};
+                padding:14px;
+                margin:12px 0;
+                border-radius:8px;
+                line-height:1.7;
+            ">
+                ${reminder.html}
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+// Safely display text entered by the user.
+
+function escapeReminderText(value) {
+
+    return String(value || "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+
+}
+
+loadDashboardReminders();
+
+</script>
+
+</body>
+</html>

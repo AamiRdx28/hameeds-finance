@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backup - DadFinance</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.panel {
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+button {
+    width:100%;
+    padding:14px;
+    margin:8px 0;
+    border:0;
+    border-radius:8px;
+    background:#172554;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+}
+input { margin:12px 0; }
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div>
+        <h1>Backup & Restore</h1>
+        <p><a href="index.html" style="color:white">← Dashboard</a></p>
+    </div>
+</header>
+
+<main class="container">
+
+<section class="panel">
+    <h2>Download Backup</h2>
+    <p>Save all your shop financial records in one file.</p>
+    <button onclick="downloadBackup()">Download Backup</button>
+</section>
+
+<section class="panel">
+    <h2>Restore Backup</h2>
+    <p>Select a previously downloaded DadFinance backup file.</p>
+    <input type="file" id="backupFile" accept=".json">
+    <button onclick="restoreBackup()">Restore Backup</button>
+</section>
+
+</main>
+
+<script>
+const keys = [
+    "dadFinanceTransactions",
+    "dadFinanceLoans",
+    "dadFinanceOpeningBalances",
+    "dadFinanceClosedDays"
+];
+
+function downloadBackup() {
+    const backup = {};
+
+    keys.forEach(key => {
+        backup[key] = JSON.parse(localStorage.getItem(key) || "[]");
+    });
+
+    const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "DadFinance_Backup_" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function restoreBackup() {
+    const file = document.getElementById("backupFile").files[0];
+
+    if (!file) {
+        alert("Please select a backup file.");
+        return;
+    }
+
+    if (!confirm("Restoring will replace the current records. Continue?")) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+
+            if (
+                !data ||
+                !Array.isArray(data.dadFinanceTransactions) ||
+                !Array.isArray(data.dadFinanceLoans) ||
+                typeof data.dadFinanceOpeningBalances !== "object" ||
+                typeof data.dadFinanceClosedDays !== "object"
+            ) {
+                throw new Error("Invalid backup file");
+            }
+
+            keys.forEach(key => {
+                localStorage.setItem(key, JSON.stringify(data[key]));
+            });
+
+            alert("Backup restored successfully.");
+            window.location.href = "index.html";
+
+        } catch(error) {
+            alert("Invalid backup file. No records were restored.");
+        }
+    };
+
+    reader.readAsText(file);
+}
+</script>
+
+</body>
+</html>
