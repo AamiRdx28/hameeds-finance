@@ -1,0 +1,11 @@
+{
+  "name": "Hameed's Finance",
+  "short_name": "Hameed Finance",
+  "description": "Shop Finance Management",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F5F9",
+  "theme_color": "#0F172A"
+}
